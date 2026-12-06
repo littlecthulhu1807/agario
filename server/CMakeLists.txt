@@ -1,0 +1,2 @@
+add_executable(agario_server src/main.cpp)
+agario_configure_target(agario_server agario_server)
