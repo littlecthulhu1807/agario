@@ -16,7 +16,12 @@ FetchContent_Declare(SFML
 FetchContent_MakeAvailable(SFML)
 
 # ---- Client executable -----------------------------------------------------
-add_executable(agario_client src/main.cpp)
+add_executable(agario_client
+        src/main.cpp
+        src/NetworkSmokeTest.cpp
+        src/NetworkSmokeTest.cpp
+        src/NetworkSmokeTest.hpp
+)
 target_link_libraries(agario_client PRIVATE agario_common SFML::Graphics)
 
 set_target_properties(agario_client PROPERTIES

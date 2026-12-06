@@ -1,4 +1,5 @@
-add_library(agario_common STATIC src/version.cpp)
+add_library(agario_common STATIC src/version.cpp
+        include/common/net.hpp)
 target_include_directories(agario_common PUBLIC include)
 
 # Asio is exposed PUBLICly so server and client both inherit it.
