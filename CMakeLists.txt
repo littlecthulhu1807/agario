@@ -1,28 +1,11 @@
-cmake_minimum_required(VERSION 3.28)
+cmake_minimum_required(VERSION 3.24)
 project(agario LANGUAGES CXX)
 
-# ---- Language settings ----
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)               # -std=c++20, not gnu++20 (more portable)
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)       # lets VS Code IntelliSense see real flags
+set(CMAKE_CXX_EXTENSIONS OFF)
 
-# ---- Static linking policy ----
-set(BUILD_SHARED_LIBS OFF)                  # every library we fetch builds as .a/.lib
-set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")  # /MT on MSVC
-
-# ---- Output: binaries land directly in <build dir> ----
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
-foreach(cfg DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)   # multi-config generators (VS, Xcode)
-    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_${cfg} ${CMAKE_BINARY_DIR})
-endforeach()
-
-# ---- Default build type for single-config generators ----
-if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
-    set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
-endif()
-
-# ---- OS suffix ----
+# OS Suffix------------------------------------------
 if(WIN32)
     set(AGARIO_OS_SUFFIX "windows")
 elseif(APPLE)
@@ -34,19 +17,44 @@ else()
 endif()
 message(STATUS "Target OS suffix: ${AGARIO_OS_SUFFIX}")
 
-# ---- Shared per-target configuration ----
-function(agario_configure_target target base_name)
-    set_target_properties(${target} PROPERTIES
-            OUTPUT_NAME ${base_name}_${AGARIO_OS_SUFFIX})   # .exe is added automatically on Windows
+# Output into <root>/build ---------------------------------------------
+# The per-config variants stop multi-config generators (e.g. Visual Studio)
+# from adding Debug/Release subfolders.
+set(AGARIO_OUTPUT_DIR ${CMAKE_SOURCE_DIR}/build)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${AGARIO_OUTPUT_DIR})
+foreach(cfg DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_${cfg} ${AGARIO_OUTPUT_DIR})
+endforeach()
 
-    if(MSVC)
-        target_compile_options(${target} PRIVATE /W4 /permissive-)
-    else()
-        target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
-        # Bundle the C++ runtime into the binary
-        target_link_options(${target} PRIVATE -static-libstdc++ -static-libgcc)
+# Static linking helper -------------------------------------------------
+# Windows/MinGW: fully static, no DLLs to ship.
+# Linux/macOS: system libs (libc, X11, OpenGL, Cocoa) can't be linked
+# statically, so we only statically link the compiler runtime.
+function(agario_link_static target)
+    if(WIN32)
+        target_link_options(${target} PRIVATE -static -static-libgcc -static-libstdc++)
+    elseif(NOT APPLE)
+        target_link_options(${target} PRIVATE -static-libgcc -static-libstdc++)
     endif()
 endfunction()
 
+# ---- Dependencies ----------------------------------------------------------
+include(FetchContent)
+set(FETCHCONTENT_QUIET OFF)           # show download progress in CLion
+set(BUILD_SHARED_LIBS OFF)            # everything static
+
+# Boost (Asio only). Bump the version here when you want a newer Boost.
+set(BOOST_VERSION_TAG 1.90.0)
+set(BOOST_INCLUDE_LIBRARIES asio)
+set(BOOST_SKIP_INSTALL_RULES ON)
+FetchContent_Declare(Boost
+        URL https://github.com/boostorg/boost/releases/download/boost-${BOOST_VERSION_TAG}/boost-${BOOST_VERSION_TAG}-cmake.tar.xz
+        DOWNLOAD_EXTRACT_TIMESTAMP ON
+        EXCLUDE_FROM_ALL
+)
+FetchContent_MakeAvailable(Boost)
+
+# Sub-projects ----------------------------------------------------------
+add_subdirectory(common)
 add_subdirectory(server)
 add_subdirectory(client)
