@@ -4,7 +4,7 @@
 #include <SFML/Graphics.hpp>
 
 #include "NetworkSmokeTest.hpp"
-#include "common/net.hpp"
+#include "common/net/Protocol.hpp"
 #include "common/version.hpp"
 
 int main() {

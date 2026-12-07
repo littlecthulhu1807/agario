@@ -5,7 +5,7 @@
 #include <boost/asio.hpp>
 
 #include "Server.hpp"
-#include "common/net.hpp"
+#include "common/net/Protocol.hpp"
 #include "common/version.hpp"
 
 namespace asio = boost::asio;
