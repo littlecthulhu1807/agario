@@ -38,6 +38,18 @@ function(agario_link_static target)
     endif()
 endfunction()
 
+# ---- Test helper -----------------------------------------------------------
+# Tests are not deliverables, so they stay in the build tree, not <root>/build.
+function(agario_add_test target source)
+    add_executable(${target} ${source})
+    target_link_libraries(${target} PRIVATE ${ARGN})
+    agario_link_static(${target})
+    foreach(cfg "" _DEBUG _RELEASE _RELWITHDEBINFO _MINSIZEREL)
+        set_target_properties(${target} PROPERTIES
+                RUNTIME_OUTPUT_DIRECTORY${cfg} ${CMAKE_CURRENT_BINARY_DIR})
+    endforeach()
+endfunction()
+
 # ---- Dependencies ----------------------------------------------------------
 include(FetchContent)
 set(FETCHCONTENT_QUIET OFF)           # show download progress in CLion

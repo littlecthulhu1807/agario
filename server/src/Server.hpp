@@ -1,27 +1,26 @@
 #ifndef AGARIO_SERVER_HPP
 #define AGARIO_SERVER_HPP
 
-#include <array>
 #include <cstdint>
 
 #include <boost/asio.hpp>
 
+#include "GameServer.h"
+#include "UdpChannel.h"
+
 namespace agario::server {
 
-    // Owns the TCP acceptor and the UDP socket, and hands out session ids.
+    // Composition root: TCP acceptor + UDP channel + game, wired together.
     class Server {
     public:
         Server(boost::asio::io_context& io, std::uint16_t port);
 
     private:
         void accept();
-        void receiveUdp();
 
         boost::asio::ip::tcp::acceptor acceptor_;
-        boost::asio::ip::udp::socket udp_;
-        boost::asio::ip::udp::endpoint udpSender_;
-        std::array<char, 1024> udpBuf_{};
-        std::uint32_t nextId_ = 1;
+        UdpChannel udp_;
+        GameServer game_;       // declared last: it uses udp_
     };
 
 }  // namespace agario::server

@@ -19,12 +19,4 @@ if(WIN32)
     target_link_libraries(agario_common PUBLIC ws2_32 mswsock)
 endif()
 
-# ---- Protocol self-test ----------------------------------------------------
-# Not a deliverable, so it is kept out of <root>/build.
-add_executable(agario_protocol_test tests/protocol_test.cpp)
-target_link_libraries(agario_protocol_test PRIVATE agario_common)
-agario_link_static(agario_protocol_test)
-foreach(cfg "" _DEBUG _RELEASE _RELWITHDEBINFO _MINSIZEREL)
-    set_target_properties(agario_protocol_test PROPERTIES
-            RUNTIME_OUTPUT_DIRECTORY${cfg} ${CMAKE_CURRENT_BINARY_DIR})
-endforeach()
+agario_add_test(agario_protocol_test tests/protocol_test.cpp agario_common)
