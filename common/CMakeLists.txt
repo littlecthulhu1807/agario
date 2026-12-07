@@ -4,6 +4,7 @@ add_library(agario_common STATIC
         src/net/ByteReader.cpp
         src/net/Messages.cpp
         src/net/Framing.cpp
+        include/common/Rules.hpp
 )
 target_include_directories(agario_common PUBLIC include)
 

@@ -1,39 +1,28 @@
 #include <iostream>
-#include <optional>
+#include <string>
 
-#include <SFML/Graphics.hpp>
-
-#include "NetworkSmokeTest.hpp"
+#include "Game.h"
 #include "common/net/Protocol.hpp"
-#include "common/version.hpp"
 
-int main() {
-    std::cout << "agario client " << agario::version() << "\n";
-
+// Usage: agario_client [nickname] [host] [port]
+int main(int argc, char** argv) {
     try {
-        agario::client::networkSmokeTest("127.0.0.1", agario::net::kDefaultPort);
+        std::string nickname = argc > 1 ? argv[1] : "Player";
+        const std::string host = argc > 2 ? argv[2] : "127.0.0.1";
+        const std::uint16_t port = argc > 3
+            ? static_cast<std::uint16_t>(std::stoi(argv[3]))
+            : agario::net::kDefaultPort;
+
+        // The server enforces 16 bytes too. (This cut can split a multi-byte
+        // UTF-8 character; the server rejects that name, which is acceptable.)
+        if (nickname.size() > agario::net::kMaxNicknameBytes)
+            nickname.resize(agario::net::kMaxNicknameBytes);
+
+        agario::client::Game game(host, port, nickname);
+        game.run();
     } catch (const std::exception& e) {
-        std::cerr << "network test failed: " << e.what() << "\n";
-        // Carry on and open the window anyway.
-    }
-
-    sf::RenderWindow window(sf::VideoMode({1280u, 720u}), "Agar.io Clone");
-    window.setFramerateLimit(60);
-
-    sf::CircleShape cell(50.f);
-    cell.setOrigin({50.f, 50.f});
-    cell.setPosition({640.f, 360.f});
-    cell.setFillColor(sf::Color(80, 200, 120));
-
-    while (window.isOpen()) {
-        while (const std::optional event = window.pollEvent()) {
-            if (event->is<sf::Event::Closed>())
-                window.close();
-        }
-
-        window.clear(sf::Color(20, 20, 30));
-        window.draw(cell);
-        window.display();
+        std::cerr << "fatal: " << e.what() << "\n";
+        return 1;
     }
     return 0;
 }

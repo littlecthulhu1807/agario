@@ -90,3 +90,13 @@ Snapshot: 19 + 16 x 50 = 819 bytes x 15 Hz = ~12 KB/s per client,
 
 ## Reserved for later
 Leaderboard (step 9), account login (step 9), Ping/RTT measurement.
+
+## Client behaviour
+- Input is sent at 30 Hz, continuously (also when the mouse is still).
+- The client renders 2 snapshot intervals (~133 ms) in the past and
+  interpolates between the two snapshots that bracket the render time.
+  No extrapolation: if data stalls, the picture freezes.
+- UDP Bind is retried every 250 ms for up to 5 s. The first valid Snapshot
+  also counts as an acknowledgement.
+- No valid snapshot for 5 s = connection lost.
+- The radius formula (4 * sqrt(mass)) lives in common/Rules.hpp and is shared.
