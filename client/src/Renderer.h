@@ -19,6 +19,7 @@ namespace agario::client {
         bool respawnPending = false;
         std::string killerName;
         float finalMass = 0.f;
+        std::vector<LeaderboardEntry> leaderboard;
     };
 
     // Draws a ClientWorld. Knows nothing about networking.
@@ -32,13 +33,14 @@ namespace agario::client {
                   const std::vector<RenderCell>& cells, const HudInfo& hud);
 
     private:
-        enum class Anchor { Center, BottomLeft };
+        enum class Anchor {Center, BottomLeft, TopLeft, TopRight };
 
         void drawArena(const ClientWorld& world, const sf::FloatRect& visible);
         void drawFood(const ClientWorld& world, const sf::FloatRect& visible);
         void drawCells(const ClientWorld& world, const std::vector<RenderCell>& cells,
                        const sf::FloatRect& visible);
         void drawHud(const HudInfo& hud);
+        void drawLeaderboard(const std::vector<LeaderboardEntry>& entries);
         void drawText(const std::string& str, sf::Vector2f pos, unsigned size,
                       sf::Color color, float scale = 1.f, Anchor anchor = Anchor::Center);
 

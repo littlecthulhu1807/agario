@@ -109,6 +109,29 @@ std::optional<RenderCell> ClientWorld::latestSelf() const {
     return std::nullopt;
 }
 
+    std::vector<LeaderboardEntry> ClientWorld::leaderboard(std::size_t maxEntries) const {
+    std::vector<LeaderboardEntry> out;
+    if (snapshots_.empty()) return out;
+
+    std::vector<const net::msg::CellState*> sorted;
+    for (const auto& c : snapshots_.back().snapshot.cells) sorted.push_back(&c);
+
+    std::sort(sorted.begin(), sorted.end(),
+              [](const net::msg::CellState* a, const net::msg::CellState* b) {
+                  if (a->mass != b->mass) return a->mass > b->mass;
+                  return a->playerId < b->playerId;         // stable tie-break
+              });
+
+    for (std::size_t i = 0; i < sorted.size(); ++i) {
+        const auto& c = *sorted[i];
+        const bool self = c.playerId == selfId_;
+        if (i >= maxEntries && !self) continue;
+        out.push_back({c.playerId, nameOf(c.playerId), c.mass,
+                       static_cast<unsigned>(i + 1), self});
+    }
+    return out;
+}
+
 std::string ClientWorld::nameOf(std::uint32_t id) const {
     const auto it = names_.find(id);
     return it == names_.end() ? "?" : it->second;

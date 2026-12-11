@@ -100,3 +100,5 @@ Leaderboard (step 9), account login (step 9), Ping/RTT measurement.
   also counts as an acknowledgement.
 - No valid snapshot for 5 s = connection lost.
 - The radius formula (4 * sqrt(mass)) lives in common/Rules.hpp and is shared.
+- The leaderboard (top 10 by mass) is computed locally from the newest
+    snapshot and the PlayerJoined names; it needs no extra messages.

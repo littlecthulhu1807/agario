@@ -18,6 +18,14 @@ struct RenderCell {
     float x = 0.f, y = 0.f, mass = 0.f;
 };
 
+    struct LeaderboardEntry {
+        std::uint32_t playerId = 0;
+        std::string name;
+        float mass = 0.f;
+        unsigned rank = 0;          // 1 = biggest
+        bool self = false;
+    };
+
 // Everything the client knows about the game, as told by the server.
 // Pure data: no sockets, no SFML.
 class ClientWorld {
@@ -47,6 +55,10 @@ public:
     bool respawnRequested() const { return respawnRequested_; }
     std::uint32_t killerId() const { return killerId_; }
     float finalMass() const { return finalMass_; }
+
+    // Top `maxEntries` cells by mass from the newest snapshot. If the local
+    // player is alive but ranked lower, their entry is appended at the end.
+    std::vector<LeaderboardEntry> leaderboard(std::size_t maxEntries) const;
 
 private:
     struct TimedSnapshot {

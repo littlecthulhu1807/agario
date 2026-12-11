@@ -166,6 +166,8 @@ void Renderer::drawHud(const HudInfo& hud) {
         return;
     }
 
+    drawLeaderboard(hud.leaderboard);
+
     drawText("Mass: " + std::to_string(static_cast<int>(hud.mass)),
              {16.f, size.y - 16.f}, 26, sf::Color::White, 1.f, Anchor::BottomLeft);
 
@@ -193,12 +195,50 @@ void Renderer::drawText(const std::string& str, sf::Vector2f pos, unsigned size,
     text_.setScale({scale, scale});
 
     const sf::FloatRect b = text_.getLocalBounds();
-    if (anchor == Anchor::Center)
-        text_.setOrigin({b.position.x + b.size.x / 2.f, b.position.y + b.size.y / 2.f});
-    else
-        text_.setOrigin({b.position.x, b.position.y + b.size.y});
+    switch (anchor) {
+        case Anchor::Center:
+            text_.setOrigin({b.position.x + b.size.x / 2.f, b.position.y + b.size.y / 2.f});
+            break;
+        case Anchor::BottomLeft:
+            text_.setOrigin({b.position.x, b.position.y + b.size.y});
+            break;
+        case Anchor::TopLeft:
+            text_.setOrigin({b.position.x, b.position.y});
+            break;
+        case Anchor::TopRight:
+            text_.setOrigin({b.position.x + b.size.x, b.position.y});
+            break;
+    }
     text_.setPosition(pos);
     window_.draw(text_);
+}
+
+    void Renderer::drawLeaderboard(const std::vector<LeaderboardEntry>& entries) {
+    if (entries.empty()) return;
+
+    constexpr float width = 240.f, margin = 16.f, pad = 12.f;
+    constexpr float headerH = 36.f, rowH = 24.f;
+
+    const float x = static_cast<float>(window_.getSize().x) - margin - width;
+    const float height = headerH + rowH * static_cast<float>(entries.size()) + pad / 2.f;
+
+    sf::RectangleShape panel({width, height});
+    panel.setPosition({x, margin});
+    panel.setFillColor(sf::Color(0, 0, 0, 110));
+    window_.draw(panel);
+
+    drawText("Leaderboard", {x + width / 2.f, margin + headerH / 2.f}, 20, sf::Color::White);
+
+    for (std::size_t i = 0; i < entries.size(); ++i) {
+        const LeaderboardEntry& e = entries[i];
+        const float y = margin + headerH + rowH * static_cast<float>(i);
+        const sf::Color color = e.self ? sf::Color(240, 200, 100) : sf::Color::White;
+
+        drawText(std::to_string(e.rank) + ". " + e.name, {x + pad, y}, 17, color,
+                 1.f, Anchor::TopLeft);
+        drawText(std::to_string(static_cast<int>(e.mass)), {x + width - pad, y}, 17, color,
+                 1.f, Anchor::TopRight);
+    }
 }
 
 }

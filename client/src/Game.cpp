@@ -101,6 +101,7 @@ HudInfo Game::makeHud() const {
     }
     if (const auto self = world_.latestSelf()) hud.mass = self->mass;
     hud.dead = world_.isDead();
+    hud.leaderboard = world_.leaderboard(10);
     if (hud.dead) {
         hud.mass = world_.finalMass();
         hud.finalMass = world_.finalMass();
