@@ -112,27 +112,28 @@ into SQL text.
 The server user cannot `DELETE`, `DROP` or `ALTER`. If the server were ever
 compromised, the damage is limited.
 
-## 7. How the server will use it (planned for 9b/9c)
+## ## 7. Connector and threading
 
-The game server is single-threaded, and a database call can take milliseconds
-to seconds. A blocking call inside the tick loop would freeze every player.
+The server links **MariaDB Connector/C** (v3.4.11, fetched and built by CMake)
+as a **shared library**. It speaks the MySQL protocol, so it works with
+MySQL 8.0. Consequences:
 
-```
- game thread (Asio io_context)                 DB worker thread
- -----------------------------                 ----------------
- handle Login message
-   -> push job into queue ------------------->  pop job
-      (no waiting)                              run prepared statement
- keep ticking at 30 Hz                          on its own MySQL connection
-                                                  |
- completion handler runs here  <-- asio::post --- result
-   -> reply to the client
-```
+- `build/` contains `libmariadb.dll` next to the server executable, and the
+  server needs it. The client stays fully static and never touches the database.
+- Built without TLS. The `agario` user therefore uses `mysql_native_password`.
+  Fine for localhost; revisit before the database lives on another machine.
 
-- One worker thread owns the one MySQL connection, and no other thread touches it.
-- Jobs and results are plain data (strings, numbers), so no game objects are shared.
-- If the database is down, the game keeps running. Login and score saving fail
-  gracefully, and guests can still play.
+### Configuration (environment variables)
+
+| Variable | Default |
+|---|---|
+| AGARIO_DB_HOST | 127.0.0.1 |
+| AGARIO_DB_PORT | 3306 |
+| AGARIO_DB_USER | agario |
+| AGARIO_DB_PASSWORD | (required) |
+| AGARIO_DB_NAME | agario |
+
+### Threading
 
 ## 8. Security notes
 
